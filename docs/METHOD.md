@@ -93,11 +93,55 @@ call close(fd)
 Invalid pointers make the dump segfault; `set unwindonsignal on` lets the
 session recover so we can keep going.
 
+## The multithreading trap (new in 1.0.0b3)
+
+As of Mojo 1.0.0b3, the compiler runs `PassManager::run` on **many
+threads** (the trace shows hits arriving on `Thread 2`, `Thread 15`,
+`Thread 27`, ...). This breaks the fd trick in a way that is easy to
+misread.
+
+gdb is in all-stop mode: while an inferior function call (`dup`, `open`,
+or the dump itself) is in flight on one thread, another thread can hit
+the same breakpoint. When that happens gdb abandons the in-flight call:
+
+```
+The program stopped in another thread while making a function call from GDB.
+Evaluation of the expression containing the function (dup) will be abandoned.
+```
+
+After that the Python driver's next `parse_and_eval` throws and the loop
+exits. The symptom is **not** an obvious crash — you get a small number
+of early stages (in our case only the `lit` module) and an otherwise
+clean-looking run, which reads like "b3 stops lowering early" rather
+than "the tracer died".
+
+Fix: hold `scheduler-locking` for the duration of each dump, so no other
+thread can run (and therefore cannot hit the breakpoint) while an
+inferior call is outstanding:
+
+```python
+gdb.execute("set scheduler-locking on")
+try:
+    ...  # dup / open / dup2 / mlirOperationDump / restore
+finally:
+    gdb.execute("set scheduler-locking off")
+```
+
+It must be released before `continue`, or the other threads never make
+progress. With this in place a vadd trace goes from 1 stage to 4, and
+from 2 usable `PassManager::run` hits to 105.
+
 ## Runtime base / address resolution
 
 Function addresses in the file (from `nm -D` / disassembly) are ELF
-virtual addresses. The runtime address is `base + file_va`, where `base`
-is the PIE load base. Read it from gdb's `info proc mappings`:
+virtual addresses. Mapping a VA to a file offset (needed to disassemble
+`mlirPassManagerRunOnOp`) is done by parsing the ELF `PT_LOAD` program
+headers directly in Python, rather than shelling out to `readelf` — one
+less external dependency, and it avoids a failure mode where a missing
+`readelf` silently fell back to hardcoded addresses from an older build.
+
+The runtime address is `base + file_va`, where `base` is the PIE load
+base. Read it from gdb's `info proc mappings`:
 
 > **Gotcha:** use the mapping whose **file offset is `0x0`** and take its
 > start address as `base`. Computing `start - offset` from the executable
