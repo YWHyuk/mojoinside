@@ -169,9 +169,18 @@ The kernel appears in three textual shapes as it lowers, so any filter
 must match all of them:
 
 - `lit.fn @"vadd(...)"` — the initial lit form
-- `"kgen.generator"() {... sourceName = "vadd" ...}` — the comptime
-  generator wrapper (its body already contains `pop` ops)
-- `kgen.func @va_vadd_...` — the fully-lowered pop form
+- `kgen.generator export @"kernel::vadd(...)"` — the comptime generator
+  wrapper (its body already contains `pop` ops). Note this is the
+  *named* op form; an earlier version of the script looked only for the
+  generic `"kgen.generator"() {... sourceName = "vadd" ...}` spelling,
+  which never appears in these dumps, and so dropped this stage
+  entirely.
+- `kgen.func @kernel_vadd_...` — the fully-lowered pop form
+
+Op bodies are cut out by indentation — find the header, then find the
+closing `}` at the same indent — rather than by a non-greedy regex.
+Regex-based cutting produced fragments that ended mid-token (the b2-era
+`2_kgen_generator.mlir` in this repo's history ended at `!kgen.po`).
 
 `PassManager::run` is coarser than a single pass. Adjacent snapshots
 sometimes isolate exactly one pass (e.g. `pop.stack_alloc.lifetime`

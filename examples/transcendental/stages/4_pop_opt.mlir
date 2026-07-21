@@ -1,4 +1,4 @@
-kgen.func export @kernel_transcend_Pointer_Bo6A6AoA6A6AcB6A6A_23303940e66d20e9(%arg0: !kgen.pointer<none>, %arg1: !kgen.pointer<none>, %arg2: !kgen.scalar<index>) attributes {LLVMMetadata = {kgen.offload.kernelid = 0 : index}} {
+  kgen.func export @kernel_transcend_Pointer_Bo6A6AoA6A6AcB6A6A_23303940e66d20e9(%arg0: !kgen.pointer<none>, %arg1: !kgen.pointer<none>, %arg2: !kgen.scalar<index>) attributes {LLVMMetadata = {kgen.offload.kernelid = 0 : index}} {
     %index0 = kgen.param.constant = <0>
     %simd = kgen.param.constant: scalar<f32> = <"0">
     %simd_0 = kgen.param.constant: scalar<f32> = <"1.44269502">
@@ -34,4 +34,3 @@ kgen.func export @kernel_transcend_Pointer_Bo6A6AoA6A6AcB6A6A_23303940e66d20e9(%
     }
     kgen.return
   }
-}

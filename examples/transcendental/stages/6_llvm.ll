@@ -1,10 +1,10 @@
-; ModuleID = 'tmp.0ZsD2l2rx8.mojo'
-source_filename = "tmp.0ZsD2l2rx8.mojo"
+; ModuleID = 'tmp.PX1KnK2acL.mojo'
+source_filename = "tmp.PX1KnK2acL.mojo"
 target datalayout = "e-p3:32:32-p4:32:32-p5:32:32-p6:32:32-p7:32:32-i64:64-i128:128-i256:256-v16:16-v32:32-n16:32:64"
 target triple = "nvptx64-nvidia-cuda"
 
 ; Function Attrs: norecurse
-define dso_local ptx_kernel void @tmp_0ZsD2l2rx8_transcend_PoinuA6A6AoA6A6A_3d9da4c93eb9d1c3(ptr noundef %0, ptr noundef %1, i64 noundef %2) #0 {
+define dso_local ptx_kernel void @tmp_PX1KnK2acL_transcend_PoinuA6A6AoA6A6A_d879ad9971d6ad86(ptr noundef %0, ptr noundef %1, i64 noundef %2) #0 {
   %4 = call i32 @llvm.nvvm.read.ptx.sreg.tid.x()
   %5 = zext i32 %4 to i64
   %6 = call i32 @llvm.nvvm.read.ptx.sreg.ctaid.x()

@@ -3,6 +3,7 @@
 
 stage_00 | Mojo source (input)
 stage_01 | lit:259 kgen:8 hlcf:4 pop:1
-stage_02 | kgen:50 pop:28 llvm:4 nvvm:4 hlcf:3
-stage_03 | kgen:45 pop:22 llvm:4 nvvm:4 hlcf:3
-stage_04 | kgen:31 pop:3
+stage_02 | kgen:58 pop:16 hlcf:3 lit:2
+stage_03 | kgen:50 pop:28 llvm:4 nvvm:4 hlcf:3
+stage_04 | kgen:45 pop:22 llvm:4 nvvm:4 hlcf:3
+stage_05 | kgen:31 pop:3

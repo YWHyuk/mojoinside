@@ -1,4 +1,4 @@
-kgen.func export @kernel_warp_reduce_Pointer6A6AoA6A6AcB6A6A_38496634fe5b90a4(%arg0: !kgen.pointer<none>, %arg1: !kgen.pointer<none>, %arg2: !kgen.scalar<index>) attributes {LLVMMetadata = {kgen.offload.kernelid = 0 : index}, convergent} {
+  kgen.func export @kernel_warp_reduce_Pointer6A6AoA6A6AcB6A6A_38496634fe5b90a4(%arg0: !kgen.pointer<none>, %arg1: !kgen.pointer<none>, %arg2: !kgen.scalar<index>) attributes {LLVMMetadata = {kgen.offload.kernelid = 0 : index}, convergent} {
     %simd = kgen.param.constant: scalar<ui32> = <16>
     %simd_0 = kgen.param.constant: scalar<si32> = <31>
     %simd_1 = kgen.param.constant: scalar<si32> = <-1>
@@ -51,4 +51,3 @@ kgen.func export @kernel_warp_reduce_Pointer6A6AoA6A6AcB6A6A_38496634fe5b90a4(%a
     }
     kgen.return
   }
-}

@@ -16,23 +16,24 @@ the kernel at every `PassManager::run`:
 
 ## Result: `asm` vs `llvm-opt` — no difference at all
 
-For `examples/vadd/kernel.mojo`, all four observable stages are
+For `examples/vadd/kernel.mojo`, all five observable stages are
 **byte-identical** between `emission_kind="asm"` and
 `emission_kind="llvm-opt"`:
 
 | stage | asm | llvm-opt |
 |-------|-----|----------|
 | `stage_01` lit | `lit:248 kgen:8 hlcf:4` | identical |
-| `stage_02` pop raw | `kgen:40 pop:25 llvm:3 nvvm:3 hlcf:3` | identical |
-| `stage_03` pop opt | `kgen:36 pop:20 llvm:3 nvvm:3 hlcf:3` | identical |
-| `stage_04` ptx-embedded | `kgen:36 pop:3` | identical |
+| `stage_02` kgen.generator | `kgen:59 pop:16 hlcf:3` | identical |
+| `stage_03` pop raw | `kgen:40 pop:25 llvm:3 nvvm:3 hlcf:3` | identical |
+| `stage_04` pop opt | `kgen:36 pop:20 llvm:3 nvvm:3 hlcf:3` | identical |
+| `stage_05` ptx-embedded | `kgen:36 pop:3` | identical |
 
 Both traces also produce the same number of `PassManager::run` hits
 containing the kernel (9).
 
 The conclusion is that `emission_kind` does **not** select a device-side
 pipeline. The GPU kernel is lowered to PTX either way — note that
-`stage_04` is the *ptx-embedded* form even under `llvm-opt`, i.e. the
+`stage_05` is the *ptx-embedded* form even under `llvm-opt`, i.e. the
 kernel body has already been replaced by a PTX string. `emission_kind`
 selects what the surrounding host module hands back to you (PTX text vs.
 optimized LLVM IR), after the device kernel has taken an identical route.
@@ -67,8 +68,8 @@ error: failed to run the pass manager
 Two things are worth stating precisely:
 
 1. **The truncated stage list is a failed compile, not a shorter
-   pipeline.** The trace yields 3 stages instead of 4 (it dies before the
-   ptx-embedded stage) purely because the compiler aborts. It would be
+   pipeline.** The trace yields fewer stages (it dies before the ptx-embedded stage)
+   purely because the compiler aborts. It would be
    wrong to read this as "the object pipeline skips a stage".
 
 2. **`sm_60` is not what we asked for.** The kernel targets `sm_80`.

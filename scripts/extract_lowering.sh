@@ -217,12 +217,35 @@ import sys, os, re, glob
 dumpdir,outdir,kfn,ksrc=sys.argv[1],sys.argv[2],sys.argv[3],sys.argv[4]
 files=sorted(glob.glob(os.path.join(dumpdir,"pm_*.mlir")),
              key=lambda p:int(re.search(r'pm_(\d+)',p).group(1)))
+def op_block(d, m):
+    """헤더 매치 m 이 속한 op 전체를 들여쓰기 기준으로 잘라낸다.
+
+    MLIR pretty-print는 op를 일정 들여쓰기로 찍고 같은 들여쓰기의 '}'로 닫는다.
+    (예전 구현은 '.*?lit\\.end_fn' 같은 non-greedy 정규식으로 끊어서 토큰 한가운데가
+     잘린 조각이 나오기도 했다 — 커밋된 b2의 2_kgen_generator.mlir이 그 예로,
+     '!kgen.po' 에서 끊겨 있다.)
+    """
+    ls = d.rfind('\n', 0, m.start()) + 1
+    indent = len(d[ls:]) - len(d[ls:].lstrip())
+    close = '\n' + ' '*indent + '}'
+    e = d.find(close, m.end())
+    return d[ls:e+len(close)] if e >= 0 else None
+
 def kbody(d):
-    for pat in [r'lit\.fn @"%s\('%kfn+r'.*?lit\.end_fn',
-                r'"kgen\.generator"\(\)[^\n]*?sourceName = "%s".*?(?=\n  "kgen|\n  kgen\.func|\n  lit\.fn|\Z)'%kfn,
-                r'kgen\.func[^\n]*?%s.*?\n\}'%kfn.replace('_','.')]:
-        m=re.search(pat,d,re.S)
-        if m: return m.group(0)
+    # 커널이 나타나는 형태들. 시간순 lowering 순서대로 시도한다.
+    #   1) lit.fn                    — 초기 lit
+    #   2) kgen.generator export @"<module>::<fn>("  — comptime generator 래핑
+    #      (b2/b3 공통. 스크립트 초기 버전은 generic 형태 '"kgen.generator"()' 만
+    #       찾아서 이 단계를 통째로 놓쳤다.)
+    #   3) kgen.func                 — 완전 lowering된 pop 형태
+    pats = [r'lit\.fn @"%s\(' % re.escape(kfn),
+            r'kgen\.generator export @"[^"]*::%s\(' % re.escape(kfn),
+            r'kgen\.func[^\n]*%s' % re.escape(kfn).replace('_', '.')]
+    for pat in pats:
+        m = re.search(pat, d)
+        if m:
+            b = op_block(d, m)
+            if b: return b
     return None
 def prof(b):
     c={}

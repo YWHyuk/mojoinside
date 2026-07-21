@@ -7,8 +7,8 @@ Mojo ships as a closed-source, stripped binary. Its internal dialects
 source-level MLIR down to LLVM IR are not exposed through any CLI flag —
 `mlir-print-ir-after-all` and friends are sealed (dead code). This
 repo documents a working method to extract those intermediate stages
-anyway, and includes a fully-automated script plus a worked example
-(vector add).
+anyway, and includes a fully-automated script plus three worked examples
+(vector add, warp reduction, transcendentals).
 
 ## What this shows
 
@@ -21,7 +21,7 @@ lit            every operator is a stdlib dunder call
 kgen.generator the kernel is wrapped as a comptime generator
   │  comptime execution  (the generator compiles the GPU kernel)
 pop            hardware-level ops + explicit GPU intrinsics
-  │            (global_idx -> nvvm sreg reads + fma, a[i] -> bitcast+offset+load)
+  │            (global_idx -> nvvm sreg reads + mul/add, a[i] -> bitcast+offset+load)
   │  optimization passes  (drop stack-alloc lifetimes, attach opt level)
 pop (opt)
   │  NVPTX backend
@@ -38,9 +38,9 @@ See [`examples/vadd/`](examples/vadd/) for the actual per-stage IR and
 
 ## Examples
 
-Each example is `kernel.mojo` + `stages/` (source → lit → pop → pop-opt →
-ptx-embedded, plus reference LLVM/PTX emits) + a README explaining the
-source-to-IR mapping.
+Each example is `kernel.mojo` + `stages/` (source → lit → generator →
+pop → pop-opt → ptx-embedded, plus reference LLVM/PTX emits) + a README
+explaining the source-to-IR mapping.
 
 | example | kernel | what it shows |
 |---------|--------|---------------|
@@ -48,7 +48,7 @@ source-to-IR mapping.
 | [`reduction`](examples/reduction/) | `res[i] = warp_sum(a[i])` | one `warp::sum` call in lit becomes a butterfly shuffle tree: `nvvm.shfl.sync.bfly.f32` ×5 + `pop.add` ×5 |
 | [`transcendental`](examples/transcendental/) | `c[i] = exp(a[i]) + sqrt(a[i])` | `exp` carries a comptime dtype predicate in lit; `sqrt` → nvvm intrinsic while `exp` → **inline PTX asm** |
 
-All three lower through the same four observable stages, which is itself
+All three lower through the same five observable stages, which is itself
 the point: the pipeline shape is uniform and the interesting per-kernel
 work happens inside comptime generator execution.
 
@@ -60,8 +60,8 @@ work happens inside comptime generator execution.
 
 | emission_kind | status | KGEN-internal stages |
 |---------------|--------|----------------------|
-| `asm` (PTX) | works | 4 (lit → pop → pop-opt → ptx-embedded) |
-| `llvm-opt` | works | same 4, byte-identical through pop-opt |
+| `asm` (PTX) | works | 5 (lit → generator → pop → pop-opt → ptx-embedded) |
+| `llvm-opt` | works | same 5, byte-identical throughout |
 | `object` | **fails** on this toolchain | truncates at pop-opt — see below |
 
 `object` aborts in the backend with `ptxas fatal: Value 'sm_60' is not
@@ -86,10 +86,11 @@ Output:
 ```
 out/
   stage_00_source.mojo  the input kernel, verbatim
-  stage_01.mlir   lit      (dunder call chain)
-  stage_02.mlir   pop raw  (pop.load/add/store, nvvm sreg intrinsics)
-  stage_03.mlir   pop opt  (lifetime markers cleaned up)
-  stage_04.mlir   ptx-embedded (body replaced by a PTX string)
+  stage_01.mlir   lit             (dunder call chain)
+  stage_02.mlir   kgen.generator  (comptime wrapper)
+  stage_03.mlir   pop raw         (pop.load/add/store, nvvm sreg intrinsics)
+  stage_04.mlir   pop opt         (lifetime markers cleaned up)
+  stage_05.mlir   ptx-embedded    (body replaced by a PTX string)
   STAGES.txt      dialect profile per stage
   emit_llvm.ll    LLVM IR  (standard emit, for reference)
   emit_ptx.ptx    PTX      (standard emit, for reference)
@@ -134,19 +135,18 @@ Full write-up: [`docs/METHOD.md`](docs/METHOD.md).
   adjacent stages do isolate a single pass (e.g. stack-alloc lifetime
   removal), but the elaboration passes between `lit` and `pop` run
   inside comptime execution and can't be split this way.
-- Tested against Mojo 1.0.0b2 (internal version string `26.4.0`) and
-  1.0.0b3 (`1.0.0b3.dev2026072006`, `7d0f0c04`) on Linux x86-64. The
-  anchor auto-discovery survived the b2→b3 change unmodified, but the
-  register/ABI details (module pointer in `rsi`) are x86-64 System V
-  specific.
+- All example IR in this repo is captured on Mojo 1.0.0b3
+  (`1.0.0b3.dev2026072006`, `7d0f0c04`), Linux x86-64. The method also
+  worked on 1.0.0b2 (`26.4.0`) and the anchor auto-discovery survived
+  the b2→b3 change unmodified, but the register/ABI details (module
+  pointer in `rsi`) are x86-64 System V specific.
 - **b3 runs the PassManager on many threads**, which breaks the dump
   technique unless `scheduler-locking` is held across each inferior
   call. The failure is quiet — you get a short, plausible-looking stage
   list instead of an error. See `docs/METHOD.md`.
-- `vadd`'s stage files are b2 captures; `reduction` and
-  `transcendental` are b3. One codegen difference is known between
-  them: `global_idx.x` lowered to `pop.fma` on b2 and to
-  `pop.mul` + `pop.add` on b3.
+- One codegen change observed between b2 and b3, in case you compare
+  against older dumps: `global_idx.x` lowered to a single `pop.fma` on
+  b2, and to `pop.mul` + `pop.add` on b3.
 
 ## Disclaimer
 

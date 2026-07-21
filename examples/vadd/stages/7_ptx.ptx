@@ -6,26 +6,26 @@
 .target sm_80
 .address_size 64
 
-	// .globl	va_vadd_UnsafePointer_Bool6A6AoA6A6AcB6A6AoA_0fb4dc9429cb2bc0
+	// .globl	kernel_vadd_Pointer_Bool_Tr6A6AoA6A6AcB6A6AoA_b780efd92c13ab4e
 
-.visible .entry va_vadd_UnsafePointer_Bool6A6AoA6A6AcB6A6AoA_0fb4dc9429cb2bc0(
-	.param .u64 .ptr .align 1 va_vadd_UnsafePointer_Bool6A6AoA6A6AcB6A6AoA_0fb4dc9429cb2bc0_param_0,
-	.param .u64 .ptr .align 1 va_vadd_UnsafePointer_Bool6A6AoA6A6AcB6A6AoA_0fb4dc9429cb2bc0_param_1,
-	.param .u64 .ptr .align 1 va_vadd_UnsafePointer_Bool6A6AoA6A6AcB6A6AoA_0fb4dc9429cb2bc0_param_2,
-	.param .u64 va_vadd_UnsafePointer_Bool6A6AoA6A6AcB6A6AoA_0fb4dc9429cb2bc0_param_3
+.visible .entry kernel_vadd_Pointer_Bool_Tr6A6AoA6A6AcB6A6AoA_b780efd92c13ab4e(
+	.param .u64 .ptr .align 1 kernel_vadd_Pointer_Bool_Tr6A6AoA6A6AcB6A6AoA_b780efd92c13ab4e_param_0,
+	.param .u64 .ptr .align 1 kernel_vadd_Pointer_Bool_Tr6A6AoA6A6AcB6A6AoA_b780efd92c13ab4e_param_1,
+	.param .u64 .ptr .align 1 kernel_vadd_Pointer_Bool_Tr6A6AoA6A6AcB6A6AoA_b780efd92c13ab4e_param_2,
+	.param .u64 kernel_vadd_Pointer_Bool_Tr6A6AoA6A6AcB6A6AoA_b780efd92c13ab4e_param_3
 )
 {
 	.reg .pred 	%p<2>;
 	.reg .b32 	%r<7>;
 	.reg .b64 	%rd<15>;
 
-	ld.param.b64 	%rd4, [va_vadd_UnsafePointer_Bool6A6AoA6A6AcB6A6AoA_0fb4dc9429cb2bc0_param_0];
-	ld.param.b64 	%rd5, [va_vadd_UnsafePointer_Bool6A6AoA6A6AcB6A6AoA_0fb4dc9429cb2bc0_param_1];
+	ld.param.b64 	%rd4, [kernel_vadd_Pointer_Bool_Tr6A6AoA6A6AcB6A6AoA_b780efd92c13ab4e_param_0];
+	ld.param.b64 	%rd5, [kernel_vadd_Pointer_Bool_Tr6A6AoA6A6AcB6A6AoA_b780efd92c13ab4e_param_1];
 	cvta.to.global.u64 	%rd6, %rd5;
 	cvta.to.global.u64 	%rd7, %rd4;
-	ld.param.b64 	%rd8, [va_vadd_UnsafePointer_Bool6A6AoA6A6AcB6A6AoA_0fb4dc9429cb2bc0_param_2];
+	ld.param.b64 	%rd8, [kernel_vadd_Pointer_Bool_Tr6A6AoA6A6AcB6A6AoA_b780efd92c13ab4e_param_2];
 	cvta.to.global.u64 	%rd9, %rd8;
-	ld.param.b64 	%rd10, [va_vadd_UnsafePointer_Bool6A6AoA6A6AcB6A6AoA_0fb4dc9429cb2bc0_param_3];
+	ld.param.b64 	%rd10, [kernel_vadd_Pointer_Bool_Tr6A6AoA6A6AcB6A6AoA_b780efd92c13ab4e_param_3];
 	mov.u32 	%r1, %tid.x;
 	cvt.u64.u32 	%rd11, %r1;
 	mov.u32 	%r2, %ctaid.x;

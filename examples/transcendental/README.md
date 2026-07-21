@@ -4,16 +4,18 @@ Kernel: `c[i] = exp(a[i]) + sqrt(a[i])` (see `kernel.mojo`).
 
 These are the kernel's IR snapshots as it lowers inside KGEN, captured by
 dumping the module at each `PassManager::run` (see `../../docs/METHOD.md`).
+Captured on Mojo 1.0.0b3 (`1.0.0b3.dev2026072006`).
 
 | file | stage | kernel form |
 |------|-------|-------------|
 | `stages/0_source.mojo` | Mojo source | the input kernel |
 | `stages/1_lit.mlir` | lit | dunder call chain, `exp` carries a comptime predicate |
-| `stages/2_pop_raw.mlir` | pop (raw) | `sqrt` → nvvm intrinsic, `exp` → inline PTX asm |
-| `stages/3_pop_opt.mlir` | pop (opt) | lifetime markers removed |
-| `stages/4_ptx_embedded.mlir` | ptx-embedded | kernel body replaced by PTX string |
-| `stages/emit_llvm.ll` | LLVM IR | standard emit (reference) |
-| `stages/emit_ptx.ptx` | PTX | standard emit (reference) |
+| `stages/2_kgen_generator.mlir` | kgen.generator | comptime wrapper, `exp`/`sqrt` still calls |
+| `stages/3_pop_raw.mlir` | pop (raw) | `sqrt` → nvvm intrinsic, `exp` → inline PTX asm |
+| `stages/4_pop_opt.mlir` | pop (opt) | lifetime markers removed |
+| `stages/5_ptx_embedded.mlir` | ptx-embedded | kernel body replaced by PTX string |
+| `stages/6_llvm.ll` | LLVM IR | standard emit (reference) |
+| `stages/7_ptx.ptx` | PTX | standard emit (reference) |
 
 ## Observation 1 — `exp` carries a comptime dtype predicate, `sqrt` does not
 
@@ -39,10 +41,18 @@ carried on the symbol itself: the `exp` overload is only viable when the
 dtype satisfies it, and the check is resolved before any code is
 generated.
 
+The predicate survives into the **kgen.generator** stage, still attached
+to the call:
+
+```
+kgen.call tail @"std::math::math::exp[::DType,::SIMDSize](::SIMD[$0, $1]){(xor (eq ...
+kgen.call tail @"std::math::math::sqrt[::DType,::SIMDSize](::SIMD[$0, $1])"<:dtype f32, 1>
+```
+
 ## Observation 2 — the two functions lower by different mechanisms
 
-By **pop (raw)**, `sqrt` and `exp` have taken different routes to the
-same hardware:
+Both are still ordinary calls at the generator stage. By **pop (raw)**
+they have taken different routes to the same hardware:
 
 ```
 sqrt  ->  pop.call_llvm_intrinsic "llvm.nvvm.sqrt.approx.ftz.f"

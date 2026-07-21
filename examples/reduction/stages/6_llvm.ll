@@ -1,10 +1,10 @@
-; ModuleID = 'tmp.0GPhBkF5pX.mojo'
-source_filename = "tmp.0GPhBkF5pX.mojo"
+; ModuleID = 'tmp.KuruQUlLs3.mojo'
+source_filename = "tmp.KuruQUlLs3.mojo"
 target datalayout = "e-p3:32:32-p4:32:32-p5:32:32-p6:32:32-p7:32:32-i64:64-i128:128-i256:256-v16:16-v32:32-n16:32:64"
 target triple = "nvptx64-nvidia-cuda"
 
 ; Function Attrs: convergent norecurse
-define dso_local ptx_kernel void @tmp_0GPhBkF5pX_warp_reduce_PouA6A6AoA6A6A_3e867173b060a461(ptr noundef %0, ptr noundef %1, i64 noundef %2) #0 {
+define dso_local ptx_kernel void @tmp_KuruQUlLs3_warp_reduce_PouA6A6AoA6A6A_84633c005d71bb6a(ptr noundef %0, ptr noundef %1, i64 noundef %2) #0 {
   %4 = call i32 @llvm.nvvm.read.ptx.sreg.tid.x()
   %5 = zext i32 %4 to i64
   %6 = call i32 @llvm.nvvm.read.ptx.sreg.ctaid.x()

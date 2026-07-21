@@ -1,0 +1,9 @@
+커널 vadd의 KGEN 내부 lowering 단계 (시간순)
+============================================================
+
+stage_00 | Mojo source (input)
+stage_01 | lit:248 kgen:8 hlcf:4
+stage_02 | kgen:59 pop:16 hlcf:3
+stage_03 | kgen:40 pop:25 llvm:3 nvvm:3 hlcf:3
+stage_04 | kgen:36 pop:20 llvm:3 nvvm:3 hlcf:3
+stage_05 | kgen:36 pop:3
