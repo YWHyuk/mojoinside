@@ -1,0 +1,8 @@
+커널 warp_reduce의 KGEN 내부 lowering 단계 (시간순)
+============================================================
+
+stage_00 | Mojo source (input)
+stage_01 | lit:242 kgen:10 hlcf:8
+stage_02 | kgen:69 pop:30 llvm:8 nvvm:8 hlcf:6
+stage_03 | kgen:66 pop:26 llvm:8 nvvm:8 hlcf:6
+stage_04 | kgen:31 pop:3
